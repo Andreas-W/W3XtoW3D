@@ -7,6 +7,9 @@
 Out/
 **/Out/
 
+# Portable bundle archive
+*-portable.zip
+
 # CMake
 CMakeCache.txt
 CMakeFiles/
@@ -29,3 +32,6 @@ cmake_install.cmake
 # OS / editor
 Thumbs.db
 .DS_Store
+
+# Generated W3D conversion output dropped in the W3X test tree
+Data/Test/W3X/**/*.W3D
