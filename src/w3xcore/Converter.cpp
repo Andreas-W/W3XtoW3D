@@ -70,6 +70,32 @@ bool Converter::convert(std::vector<std::string>& written,
     const std::string sep = outDir_.empty() ? "" : "/";
     const std::string skelOutId = makeOutputId(newBase_, skeletonSrcId_);
 
+    const bool  doScale = scaleEnabled_ && scaleFactor_ != 1.0f;
+    const float s = scaleFactor_;
+
+    // Work on scaled copies so the loaded model is left untouched.
+    Hierarchy skeleton = skeleton_;
+    std::vector<Animation> anims = anims_;
+    if (doScale) {
+        for (auto& p : skeleton.pivots) {
+            p.translation[0] *= s;
+            p.translation[1] *= s;
+            p.translation[2] *= s;
+            // Fixup is an inverse bind transform: scale its translation row.
+            p.fixup[9] *= s;
+            p.fixup[10] *= s;
+            p.fixup[11] *= s;
+        }
+        for (auto& a : anims)
+            for (auto& ch : a.channels)
+                if (ch.vectorLen == 1 &&
+                    (ch.type == w3d::ANIM_CHANNEL_X ||
+                     ch.type == w3d::ANIM_CHANNEL_Y ||
+                     ch.type == w3d::ANIM_CHANNEL_Z))
+                    for (float& v : ch.data)
+                        v *= s;
+    }
+
     auto writeOne = [&](const std::string& outId,
                         const w3d::W3dChunk& chunk) -> bool {
         std::string path = outDir_ + sep + outId + ".W3D";
@@ -84,10 +110,10 @@ bool Converter::convert(std::vector<std::string>& written,
     };
 
     // Skeleton first, so animations can reference it.
-    if (!writeOne(skelOutId, buildHierarchyChunk(skeleton_, skelOutId)))
+    if (!writeOne(skelOutId, buildHierarchyChunk(skeleton, skelOutId)))
         return false;
 
-    for (const auto& a : anims_) {
+    for (const auto& a : anims) {
         std::string animOutId = makeOutputId(newBase_, a.id);
         if (!writeOne(animOutId, buildAnimationChunk(a, animOutId, skelOutId)))
             return false;

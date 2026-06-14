@@ -44,6 +44,13 @@ public:
     void setOutputBaseName(const std::string& base) { newBase_ = base; }
     void setOutputDir(const std::string& dir) { outDir_ = dir; }
 
+    // Uniformly scale all bone (pivot) translations and animation translation
+    // channels by `factor`. Rotations are unaffected. No-op when disabled.
+    void setScale(bool enabled, float factor) {
+        scaleEnabled_ = enabled;
+        scaleFactor_ = factor;
+    }
+
     bool hasSkeleton() const { return hasSkeleton_; }
     std::size_t animationCount() const { return anims_.size(); }
 
@@ -62,6 +69,8 @@ private:
     std::vector<Animation> anims_;
     std::string            newBase_;
     std::string            outDir_;
+    bool                   scaleEnabled_ = false;
+    float                  scaleFactor_ = 1.0f;
 };
 
 } // namespace w3x

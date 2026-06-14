@@ -26,15 +26,18 @@ static void collect(const std::string& arg, std::vector<std::string>& files) {
 
 int main(int argc, char** argv) {
     std::string outDir, base;
+    float scale = 1.0f;
     std::vector<std::string> inputs;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--out" && i + 1 < argc) outDir = argv[++i];
         else if (a == "--base" && i + 1 < argc) base = argv[++i];
+        else if (a == "--scale" && i + 1 < argc) scale = std::stof(argv[++i]);
         else inputs.push_back(a);
     }
     if (outDir.empty() || inputs.empty()) {
-        std::cerr << "usage: w3x2w3d --out <dir> [--base <name>] <file|dir>...\n";
+        std::cerr << "usage: w3x2w3d --out <dir> [--base <name>] "
+                     "[--scale <factor>] <file|dir>...\n";
         return 2;
     }
 
@@ -45,6 +48,7 @@ int main(int argc, char** argv) {
     w3x::Converter conv;
     conv.setOutputDir(outDir);
     conv.setOutputBaseName(base);
+    conv.setScale(scale != 1.0f, scale);
     int skeletons = 0;
     for (auto& f : files) {
         w3x::ParseResult r = w3x::parseW3x(f);

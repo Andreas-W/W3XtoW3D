@@ -1,7 +1,9 @@
 #include "MainWindow.h"
 #include "W3xParser.h"
 
+#include <QCheckBox>
 #include <QColor>
+#include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -22,6 +24,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     auto* central = new QWidget(this);
     auto* root = new QVBoxLayout(central);
+
+    auto* load = new QPushButton("Load W3X Files…", central);
+    root->addWidget(load);
 
     skeletonLabel_ = new QLabel("No skeleton loaded.", central);
     root->addWidget(skeletonLabel_);
@@ -45,6 +50,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     dirRow->addWidget(outputDirEdit_, 1);
     dirRow->addWidget(browse);
     form->addRow("Output folder:", dirRow);
+
+    auto* scaleRow = new QHBoxLayout();
+    scaleCheck_ = new QCheckBox("Scale bones && translations", outGroup);
+    scaleSpin_ = new QDoubleSpinBox(outGroup);
+    scaleSpin_->setDecimals(4);
+    scaleSpin_->setRange(0.0001, 100000.0);
+    scaleSpin_->setValue(1.0);
+    scaleSpin_->setSingleStep(0.1);
+    scaleSpin_->setEnabled(false);
+    scaleRow->addWidget(scaleCheck_);
+    scaleRow->addWidget(scaleSpin_);
+    scaleRow->addStretch(1);
+    form->addRow("Scale factor:", scaleRow);
     root->addWidget(outGroup);
 
     warningLabel_ = new QLabel(central);
@@ -54,10 +72,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     root->addWidget(warningLabel_);
 
     auto* buttons = new QHBoxLayout();
-    auto* load = new QPushButton("Load W3X Files…", central);
     convertButton_ = new QPushButton("Convert", central);
     convertButton_->setEnabled(false);
-    buttons->addWidget(load);
     buttons->addStretch(1);
     buttons->addWidget(convertButton_);
     root->addLayout(buttons);
@@ -67,6 +83,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     connect(load, &QPushButton::clicked, this, &MainWindow::onLoad);
     connect(browse, &QPushButton::clicked, this, &MainWindow::onBrowseOutput);
+    connect(scaleCheck_, &QCheckBox::toggled, scaleSpin_, &QWidget::setEnabled);
     connect(baseNameEdit_, &QLineEdit::textChanged, this,
             &MainWindow::onBaseNameChanged);
     connect(convertButton_, &QPushButton::clicked, this, &MainWindow::onConvert);
@@ -215,6 +232,8 @@ void MainWindow::onConvert() {
     }
 
     converter_.setOutputDir(outDir.toStdString());
+    converter_.setScale(scaleCheck_->isChecked(),
+                        float(scaleSpin_->value()));
     std::vector<std::string> written;
     std::string error;
     if (!converter_.convert(written, error)) {

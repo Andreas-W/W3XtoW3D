@@ -6,6 +6,8 @@
 #include <QMainWindow>
 #include <QStringList>
 
+class QCheckBox;
+class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
 class QListWidget;
@@ -38,6 +40,8 @@ private:
     QListWidget* animList_ = nullptr;
     QLineEdit*   baseNameEdit_ = nullptr;
     QLineEdit*   outputDirEdit_ = nullptr;
+    QCheckBox*      scaleCheck_ = nullptr;
+    QDoubleSpinBox* scaleSpin_ = nullptr;
     QLabel*      warningLabel_ = nullptr;
     QPushButton* convertButton_ = nullptr;
 };
